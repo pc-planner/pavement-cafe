@@ -156,7 +156,7 @@ if(t>=cafeStart){
  const canvas=['#e2e5e6','#ffffff','#f4f5f4','#faf9f5','#d4d9dc','#f0f1ef'];
  // Opaque equivalent of the 30% pedestrian strip over the page background.
  const pedestrianBlue=mix("#fcfbf8",finalBlue,.30);
- const metal=Array(6).fill(pedestrianBlue);
+ const metal=[.24,.12,.18,0,.30,.08].map(k=>mix(pedestrianBlue,"#52647c",k));
  const edge=.51, near=.57, far=1.47, opening=.36;
  const posts=new Set();
  function post(x,z){const key=x.toFixed(4)+','+z.toFixed(4);if(posts.has(key))return;posts.add(key);
@@ -184,7 +184,7 @@ if(t>=cafeStart){
  white="#73aafa";shade="#528bd9";
  disk(tx,.30,tz,.135,.014);rod([[tx,.025,tz],[tx,.29,tz]],.014);
  for(let j=0;j<3;j++){const k=j*2*Math.PI/3;rod([[tx,.10,tz],[tx+.045*Math.cos(k),.045,tz+.045*Math.sin(k)],[tx+.09*Math.cos(k),.012,tz+.09*Math.sin(k)]],.008);}
- white=pedestrianBlue;shade=pedestrianBlue;
+ white=pedestrianBlue;shade=mix(pedestrianBlue,"#52647c",.28);
  for(const sign of [-1,1]){const zz=tz+sign*.25;disk(tx,.17,zz,.077,.012);
  for(let j=0;j<4;j++){const k=Math.PI/4+j*Math.PI/2;rod([[tx+.072*Math.cos(k),.008,zz+.072*Math.sin(k)],[tx+.05*Math.cos(k),.08,zz+.05*Math.sin(k)],[tx+.058*Math.cos(k),.16,zz+.058*Math.sin(k)]],.006);}
  const back=zz+sign*.065;const arch=[];for(let j=0;j<=24;j++){const k=Math.PI*j/24;arch.push([tx+.074*Math.cos(k),.245+.075*Math.sin(k),back+sign*.012*Math.sin(k)]);}rod([[tx+.074,.16,back],...arch,[tx-.074,.16,back]],.007);
@@ -225,7 +225,7 @@ if(reveal>0){
  const vx=.85,vz=0;
  for(const p of polys){sc.beginPath();p.q.forEach((v,i)=>{const sy=(origin[1]-v[1])/s, dep=v[2]-origin[2],height=sy*cp+dep*sp,groundZ=dep*cp-sy*sp;const x=v[0]+height*vx*s,y=origin[1]+(groundZ+height*vz)*sp*s;i?sc.lineTo(x,y):sc.moveTo(x,y);});sc.closePath();sc.fill();}
  if(street>0){const b=project(treeX,0,treeZ);sc.save();sc.translate(b[0],b[1]);sc.transform(0,s*.48,-s*vx/cp,0,0,0);sc.lineJoin='round';sc.lineCap='round';drawTree(sc,true);sc.restore();}
- ctx.save();ctx.globalAlpha=.17*reveal;ctx.filter='blur(0.7px)';ctx.drawImage(shadowCanvas,0,0,w,h);ctx.restore();
+ ctx.save();ctx.globalAlpha=.32*reveal;ctx.filter='blur(0.55px)';ctx.drawImage(shadowCanvas,0,0,w,h);ctx.restore();
 }
 // Rasterize every face into a shared depth buffer. Larger projected depth is nearer.
 const rw=c.width,rh=c.height;
