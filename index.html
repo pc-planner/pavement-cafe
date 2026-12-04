@@ -216,8 +216,11 @@ const branches=[[.015,-.52,-.16,-.86,-.26,-1.02],[.028,-.68,.18,-.91,.28,-1.14],
 for(const [x,y,mx,my,ex,ey] of branches){target.beginPath();target.moveTo(x,y);target.quadraticCurveTo(mx,my,ex,ey);target.strokeStyle=shadowMode?"#030812":treeTint;target.lineWidth=.008;target.stroke();for(let j=0;j<3;j++){const f=.45+j*.18,xx=mx+(ex-mx)*f,yy=my+(ey-my)*f;target.beginPath();target.moveTo(xx,yy);target.lineTo(xx+(j%2?1:-1)*(.035+rand()*.06),yy-.07-rand()*.05);target.lineWidth=.003;target.stroke();}}
 const sprays=[[-.23,-1.04,.14,.12],[-.13,-1.21,.12,.18],[-.07,-1.43,.105,.14],[.065,-1.35,.12,.17],[.17,-1.22,.13,.16],[.25,-1.06,.12,.14],[.13,-.92,.12,.10],[-.12,-.92,.12,.10],[.015,-1.12,.15,.19]];
 const tones=[streetRGBA(.25),streetRGBA(.36),streetRGBA(.24),streetRGBA(.40),streetRGBA(.26)];
-for(const [x,y,rx,ry] of sprays){for(let i=0;i<43;i++){const a=rand()*Math.PI*2,r=Math.sqrt(rand()),xx=x+Math.cos(a)*rx*r,yy=y+Math.sin(a)*ry*r;const d=.009+rand()*.028;target.beginPath();target.moveTo(xx-d,yy);target.quadraticCurveTo(xx-d*.7,yy-d*1.2,xx+d*.2,yy-d*.65);target.quadraticCurveTo(xx+d*1.4,yy-d*.15,xx+d*.7,yy+d*.5);target.quadraticCurveTo(xx,yy+d,xx-d,yy);target.fillStyle=shadowMode?(rand(),"#52647c"):tones[Math.floor(rand()*tones.length)];target.fill();}}
+for(const [x,y,rx,ry] of sprays){for(let i=0;i<43;i++){const a=rand()*Math.PI*2,r=Math.sqrt(rand()),xx=x+Math.cos(a)*rx*r,yy=y+Math.sin(a)*ry*r;const d=.009+rand()*.028;target.beginPath();target.moveTo(xx-d,yy);target.quadraticCurveTo(xx-d*.7,yy-d*1.2,xx+d*.2,yy-d*.65);target.quadraticCurveTo(xx+d*1.4,yy-d*.15,xx+d*.7,yy+d*.5);target.quadraticCurveTo(xx,yy+d,xx-d,yy);target.fillStyle=shadowMode?(rand(),"#030812"):tones[Math.floor(rand()*tones.length)];target.fill();}}
 }
+// Sweep the full clear width from left to right, leaving a translucent blue strip.
+const sweep=ease((t-cafeStart-.12)/.55);
+if(sweep>0){const x0=-1.20,x1=x0+2.78*sweep;const q=[[x0,.008,streetFront],[x1,.008,streetFront],[x1,.008,clearZ],[x0,.008,clearZ]].map(p=>project(...p));ctx.save();ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=streetRGBA(.30);ctx.fill();ctx.restore();}
 // Directional ground shadows: project the actual mesh onto y=0 using one light vector.
 if(reveal>0){
  const origin=project(0,0,0), cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -226,7 +229,7 @@ if(reveal>0){
  const sc=shadowCanvas.getContext('2d');sc.setTransform(dpr,0,0,dpr,0,0);sc.clearRect(0,0,w,h);sc.fillStyle='#030812';
  const vx=.85,vz=0;
  for(const p of polys){sc.beginPath();p.q.forEach((v,i)=>{const sy=(origin[1]-v[1])/s, dep=v[2]-origin[2],height=sy*cp+dep*sp,groundZ=dep*cp-sy*sp;const x=v[0]+height*vx*s,y=origin[1]+(groundZ+height*vz)*sp*s;i?sc.lineTo(x,y):sc.moveTo(x,y);});sc.closePath();sc.fill();}
- if(street>0){const b=project(treeX,0,treeZ);sc.save();sc.translate(b[0],b[1]);sc.transform(0,s*.48,-s*vx/cp,0,0,0);sc.lineJoin='round';sc.lineCap='round';drawTree(sc,true);sc.restore();}
+ if(street>0){const b=project(treeX,0,treeZ);sc.save();sc.translate(b[0],b[1]);sc.transform(0,s*.48,-s*vx/cp,0,0,0);sc.lineJoin='round';sc.lineCap='round';sc.globalAlpha=1;sc.globalCompositeOperation='source-over';drawTree(sc,true);sc.restore();}
  ctx.save();ctx.globalAlpha=.72*reveal;ctx.filter='blur(0.55px)';ctx.drawImage(shadowCanvas,0,0,w,h);ctx.restore();
 }
 // Rasterize every face into a shared depth buffer. Larger projected depth is nearer.
@@ -252,9 +255,6 @@ const glow=windowLight;
 if(glow>0){const halo=glowCanvas;if(halo.width!==rw||halo.height!==rh){halo.width=rw;halo.height=rh;}const hc=halo.getContext('2d'),hi=hc.createImageData(rw,rh);for(let j=0;j<pixels.length;j+=4){if(pixels[j+3]&&(pixels[j]>190&&pixels[j+1]>135&&pixels[j+1]<220&&pixels[j+2]<130)){hi.data[j]=255;hi.data[j+1]=206;hi.data[j+2]=72;hi.data[j+3]=255;}}hc.putImageData(hi,0,0);ctx.save();ctx.globalAlpha=.52*glow;ctx.filter='blur(12px)';ctx.drawImage(halo,0,0,w,h);ctx.globalAlpha=.32*glow;ctx.filter='blur(4px)';ctx.drawImage(halo,0,0,w,h);ctx.restore();}
 // Original tree, unchanged placement.
 if(street>0){ctx.save();const base=project(treeX,0,treeZ);ctx.translate(base[0],base[1]);ctx.scale(s,s);ctx.globalAlpha=street;ctx.lineJoin='round';ctx.lineCap='round';drawTree(ctx);ctx.restore();}
-// Sweep the full clear width from left to right, leaving a translucent blue strip.
-const sweep=ease((t-cafeStart-.12)/.55);
-if(sweep>0){const x0=-1.20,x1=x0+2.78*sweep;const q=[[x0,.008,streetFront],[x1,.008,streetFront],[x1,.008,clearZ],[x0,.008,clearZ]].map(p=>project(...p));ctx.save();ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=streetRGBA(.30);ctx.fill();ctx.restore();}
 // Architectural dimension, measured from the outer post base to the obstruction boundary.
 const dim=ease((t-cafeStart-.35)/.40);
 if(dim>0){ctx.save();ctx.globalAlpha=dim;ctx.strokeStyle=finalBlue;ctx.fillStyle=finalBlue;ctx.lineWidth=1.15;
